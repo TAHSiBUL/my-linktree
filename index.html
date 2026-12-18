@@ -15,12 +15,13 @@
 <link rel="icon" href="profile.jpg">
 <link rel="preload" as="image" href="profile.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="bg.jpg">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap">
 <script>document.documentElement.className='js'</script>
 <style>
-:root{--bg:#07080d;--mut:rgba(228,232,248,.68);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root{--bg:#07080d;--mut:rgba(228,232,248,.72);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
 body{min-height:100vh;min-height:100svh;color:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding:max(44px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom))}
@@ -28,12 +29,15 @@ main{max-width:460px;margin:0 auto}
 .wrap{margin:0 -18px;padding:0 18px;overflow-x:hidden;overflow-x:clip}
 .prog{position:fixed;top:0;left:0;width:100%;height:3px;z-index:20;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#5a62ff,#35d6e6,#ff5fa2)}
 
-/* background: one static opaque layer, no blur filters */
-.bg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;transition:opacity 1.6s ease;background:radial-gradient(85% 50% at 50% 0%,rgba(88,96,240,.3),transparent 72%),radial-gradient(70% 45% at 100% 100%,rgba(14,126,150,.22),transparent 72%),linear-gradient(180deg,rgba(7,8,13,.66),rgba(7,8,13,.5) 45%,rgba(7,8,13,.86)),url(bg.jpg) 50% 35%/cover no-repeat,#07080d}
-.js:not(.ready) .bg{opacity:0}
+/* background: looping video with a still-photo fallback */
+.vbg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-2;overflow:hidden;background:#07080d url(bg.jpg) 50% 35%/cover no-repeat;transition:opacity 1.6s ease}
+.js:not(.ready) .vbg{opacity:0}
+.vbg video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s linear;pointer-events:none}
+.vbg video.on{opacity:1}
+.vshade{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(85% 45% at 50% 0%,rgba(88,96,240,.2),transparent 72%),linear-gradient(180deg,rgba(7,8,13,.3),rgba(7,8,13,.08) 42%,rgba(7,8,13,.5))}
 
 /* hero */
-.hero{text-align:center;padding:8px 0 30px}
+.hero{text-align:center;padding:8px 0 22px}
 .sx{position:relative;isolation:isolate}
 .avatar{position:relative;width:148px;height:148px;margin:0 auto 28px;padding:4px;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.06) 45%,rgba(255,255,255,.34));box-shadow:0 0 0 8px rgba(255,255,255,.04),0 26px 60px -14px rgba(104,98,255,.55)}
 .avatar::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(150,160,255,.7);pointer-events:none;opacity:0}
@@ -48,27 +52,66 @@ h1 span:hover{translate:0 -6px}
 .rule{width:56px;height:2px;margin:22px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
 .bio{max-width:34ch;margin:16px auto 0;font-size:15px;line-height:1.65;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
-.chip{padding:7px 14px;border-radius:99px;font-size:12.5px;color:rgba(235,238,255,.9);text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:transform .35s var(--ease),background .3s}
-.chip:hover{background:rgba(255,255,255,.16);transform:translate3d(0,-2px,0)}
+.chip{padding:7px 14px;border-radius:99px;font-size:12.5px;color:rgba(235,238,255,.92);text-decoration:none;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);transition:transform .35s var(--ease),background .3s}
+.chip:hover{background:rgba(255,255,255,.17);transform:translate3d(0,-2px,0)}
 .chip:active{transform:scale(.93)}
-.chip:focus-visible,.pill:focus-visible,.top:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.chip:focus-visible,.pill:focus-visible,.top:focus-visible,.sh a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
-/* liquid glass (no backdrop-filter on phones: fast scrolling) */
-.glass,.card{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 46%,rgba(255,255,255,.09));box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(255,255,255,.16),inset 0 0 28px rgba(255,255,255,.04),0 14px 30px -18px rgba(0,0,0,.85)}
-.glass::before,.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.18),transparent 52%),radial-gradient(90% 70% at 100% 100%,rgba(255,255,255,.07),transparent 55%)}
-@media(hover:hover) and (pointer:fine) and (min-width:900px){.glass,.card{-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%)}}
+/* ticker */
+.tick{margin:6px 0 4px;padding:10px 0;overflow:hidden;border-block:1px solid rgba(255,255,255,.1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.tick-t{display:flex;width:max-content;animation:marq 32s linear infinite}
+.tick-t span{display:flex;align-items:center;gap:22px;padding-right:22px;font-size:11.5px;font-weight:650;letter-spacing:.22em;white-space:nowrap;color:rgba(235,238,255,.66)}
+.tick-t i{width:5px;height:5px;border-radius:50%;background:rgba(150,160,255,.85)}
+@keyframes marq{to{transform:translate3d(-50%,0,0)}}
 
-@media(hover:hover) and (pointer:fine) and (min-width:900px){.mini-in,.top{-webkit-backdrop-filter:none;backdrop-filter:none}}
-.links{display:flex;flex-direction:column;gap:12px}
-.card{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:26px;color:inherit;text-decoration:none;overflow:hidden;transition:transform .45s var(--ease)}
-.card:hover{transform:translate3d(0,-3px,0)}
-.card:active{transform:scale(.96)}
-.card:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.gl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(230px circle at var(--mx,25%) var(--my,0%),color-mix(in srgb,var(--c) 34%,transparent),transparent 70%)}
-.card:hover .gl,.card:active .gl,.card:focus-visible .gl{opacity:1}
+/* liquid glass: light version by default, real blur on capable devices (.hq) */
+.glass,.card,.vcard{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 48%,rgba(255,255,255,.08)),rgba(10,12,20,.46);box-shadow:inset 1px 1px 0 rgba(255,255,255,.42),inset -1px -1px 0 rgba(255,255,255,.16),inset 0 0 28px rgba(255,255,255,.04),0 14px 30px -18px rgba(0,0,0,.85)}
+.glass::before,.card::before,.vcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.2),transparent 52%),radial-gradient(90% 70% at 100% 100%,rgba(255,255,255,.08),transparent 55%)}
+.hq .glass,.hq .card,.hq .vcard{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,255,255,.1)),rgba(10,12,20,.08);-webkit-backdrop-filter:blur(12px) saturate(190%) brightness(1.1);backdrop-filter:blur(12px) saturate(190%) brightness(1.1)}
+.hq .card:active,.hq .vcard:active{-webkit-backdrop-filter:blur(20px) saturate(230%) brightness(1.2);backdrop-filter:blur(20px) saturate(230%) brightness(1.2)}
+
+.stack{display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:30px 4px 12px}
+.sh h2{font-size:17px;font-weight:700;letter-spacing:.01em}
+.sh a{font-size:13px;color:var(--mut);text-decoration:none}
+.sh a:hover{color:#fff}
+
+.card,.vcard{color:inherit;text-decoration:none;overflow:hidden;transition:transform .45s var(--ease),backdrop-filter .4s,-webkit-backdrop-filter .4s}
+.card{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:26px}
+.card:hover,.vcard:hover{transform:translate3d(0,-3px,0)}
+.card:active,.vcard:active{transform:scale(.96)}
+.card:focus-visible,.vcard:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(230px circle at var(--mx,25%) var(--my,0%),color-mix(in srgb,var(--c) 36%,transparent),transparent 70%)}
+.card:hover .gl,.card:active .gl,.card:focus-visible .gl,.vcard:hover .gl,.vcard:active .gl,.vcard:focus-visible .gl{opacity:1}
 .rp{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.65),rgba(255,255,255,.14) 62%,transparent 72%);transform:scale(0);animation:rp .9s var(--ease) forwards}
 .rp.ring{background:radial-gradient(circle,transparent 56%,rgba(255,255,255,.6) 62%,transparent 70%)}
 @keyframes rp{to{transform:scale(var(--s,30));opacity:0}}
+
+/* video cards */
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vcard{display:flex;flex-direction:column;gap:9px;padding:8px 8px 12px;border-radius:24px}
+.thumb{position:relative;z-index:1;display:block;aspect-ratio:16/9;border-radius:17px;overflow:hidden;background:#0c0e15}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.5))}
+.vcard:hover .thumb img{transform:scale(1.07)}
+.play{position:absolute;z-index:1;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px -6px rgba(0,0,0,.6);transition:transform .5s var(--spring)}
+.play::before{content:"";margin-left:3px;border-style:solid;border-width:6.5px 0 6.5px 11px;border-color:transparent transparent transparent #fff}
+.play::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);animation:ring 2.4s ease-out infinite}
+@keyframes ring{from{transform:scale(.85);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.vcard:hover .play{transform:scale(1.14)}
+.tag{position:absolute;z-index:1;left:8px;bottom:8px;padding:3px 9px;border-radius:99px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(10,12,20,.64);border:1px solid rgba(255,255,255,.2)}
+.tag.live::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#ff3b3b}
+.vt{position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 5px;font-size:13px;font-weight:600;line-height:1.38}
+
+/* link tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tcard{flex-direction:column;align-items:stretch;justify-content:space-between;gap:18px;min-height:156px;padding:14px;border-radius:24px}
+.trow{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start}
+.arr{display:block;width:18px;height:18px;margin:2px 0 0;opacity:.5;transition:transform .45s var(--ease),opacity .3s}
+.arr svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card:hover .arr{transform:translate(3px,-3px);opacity:.95}
+.tcard .txt b{font-size:16px}
+.tcard .txt small{font-size:12.5px}
 .tile,.txt{position:relative;z-index:1}
 .tile{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03)),#0c0e15;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.07),0 8px 18px -8px var(--c);transition:transform .55s var(--spring)}
 .card:hover .tile{transform:translateY(-1px) scale(1.07) rotate(-3deg)}
@@ -85,7 +128,7 @@ h1 span:hover{translate:0 -6px}
 .txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .txt b{font-size:16.5px;font-weight:650}
 .txt small{font-size:13px;line-height:1.45;color:var(--mut)}
-.txt .addr{color:rgba(255,255,255,.9);word-break:break-all}
+.txt .addr{color:rgba(255,255,255,.92);word-break:break-all}
 .feat{padding:19px 18px;border-radius:30px}
 .feat .tile{width:64px;height:64px;border-radius:20px}
 .feat b{font-size:19px}
@@ -97,17 +140,18 @@ h1 span:hover{translate:0 -6px}
 .thanks h2{font-size:19px;font-weight:700}
 .thanks p{max-width:38ch;margin:10px auto 0;font-size:14px;line-height:1.65;color:var(--mut)}
 .steps{list-style:none;margin:16px 0 4px;padding:0;text-align:left}
-.steps li{display:flex;gap:12px;align-items:baseline;padding:9px 2px;border-top:1px solid rgba(255,255,255,.09);font-size:13px;line-height:1.45;color:var(--mut)}
+.steps li{display:flex;gap:12px;align-items:baseline;padding:9px 2px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.45;color:var(--mut)}
 .steps b{flex:none;width:106px;font-size:13px;font-weight:650;color:#fff}
 .pill{display:inline-block;margin-top:18px;padding:11px 22px;border-radius:99px;font-size:14px;font-weight:650;color:#fff;text-decoration:none;background:linear-gradient(180deg,rgba(255,90,90,.6),rgba(214,20,32,.5));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 28px -10px rgba(255,40,40,.75);transition:transform .45s var(--ease)}
 .pill:hover{transform:translate3d(0,-2px,0)}
 .pill:active{transform:scale(.95)}
 .sign{margin-top:18px;font-family:Unbounded,system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.5)}
-footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.4)}
+footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.45)}
 .top{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:15;width:46px;height:46px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none}
 .top svg{position:relative;z-index:1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mini{position:fixed;left:0;right:0;top:max(12px,env(safe-area-inset-top));z-index:18;display:flex;justify-content:center;padding:0 14px;opacity:0;pointer-events:none}
 .mini-in{display:flex;align-items:center;gap:10px;width:100%;max-width:420px;padding:7px;border-radius:99px;background:#10121c}
+.hq .mini-in{background:#10121c;-webkit-backdrop-filter:none;backdrop-filter:none}
 .mini-in>*{position:relative;z-index:1}
 .mini img{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:1px solid rgba(255,255,255,.3)}
 .mini b{flex:1;font-family:Unbounded,system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em}
@@ -116,71 +160,78 @@ footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.
 
 @media(min-width:900px){
  main{max-width:840px}
- .hero{padding-bottom:42px}
+ .hero{padding-bottom:30px}
  .avatar{width:172px;height:172px}
  h1{font-size:62px}
  .role{font-size:13.5px}
- .links{display:grid;grid-template-columns:1fr 1fr;gap:16px}
- .feat,.gm{grid-column:1/-1}
+ .vids{gap:16px}
+ .vt{font-size:15px}
+ .play{width:46px;height:46px;margin:-23px 0 0 -23px}
+ .tiles{grid-template-columns:repeat(3,1fr);gap:16px}
+ .tcard{min-height:170px}
  .thanks{padding:30px 64px}
  .thanks p{max-width:56ch}
 }
 
-/* entrance (runs once on load; opacity and transform only) */
+/* entrance (runs once on load) */
 .js:not(.ready) .a,.js:not(.ready) h1 span,.js:not(.ready) .tile,.js:not(.ready) .txt{opacity:0}
 .ready .a{animation:in 1s var(--t,0s) var(--ease) backwards}
 .ready .avatar{animation-name:pop}
 .ready .avatar::before{animation:shock 1.5s .55s ease-out both}
-.ready h1 span{animation:in .9s calc(.45s + var(--i)*.06s) var(--ease) backwards}
-.ready .tile{animation:tpop .9s calc(1.2s + var(--n,0)*.09s) var(--spring) backwards}
-.ready .txt{animation:slide .8s calc(1.1s + var(--n,0)*.09s) var(--ease) backwards}
+.ready h1 span{animation:inb .95s calc(.45s + var(--i)*.06s) var(--ease) backwards}
+.ready .tile{animation:tpop .9s calc(1.3s + var(--n,0)*.09s) var(--spring) backwards}
+.ready .txt{animation:slide .8s calc(1.2s + var(--n,0)*.09s) var(--ease) backwards}
 @keyframes in{from{opacity:0;transform:translate3d(0,22px,0) scale(.96)}}
+@keyframes inb{from{opacity:0;transform:translate3d(0,.5em,0) scale(.9);filter:blur(10px)}}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
 @keyframes shock{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.55)}}
 @keyframes tpop{from{opacity:0;transform:scale(.4) rotate(-16deg)}}
 @keyframes slide{from{opacity:0;transform:translate3d(16px,0,0)}}
 
-/* scroll-linked motion: runs on the compositor, zero JavaScript per frame */
+/* scroll-linked motion: runs on the compositor, no JavaScript per frame */
 @supports (animation-timeline:scroll()) and (animation-timeline:view()){
  .sx{animation:xl linear both;animation-timeline:scroll(root);animation-range:0px var(--e,50vh)}
  .sx.r{animation-name:xr}.sx.c{animation-name:xc}.sx.f{animation-name:xf}
  .prog{animation:grow linear both;animation-timeline:scroll(root)}
  .top{animation:upin linear both;animation-timeline:scroll(root);animation-range:300px 440px}
- .card,.thanks{animation:enU ease-out both;animation-timeline:view();animation-range:entry 0% entry 75%}
- .card:nth-child(even){animation-name:enL}
- .card:nth-child(odd):not(.feat){animation-name:enR}
- .card.gm{animation-name:enU}
- .steps li{animation:liIn ease-out both;animation-timeline:view();animation-range:entry 0% entry 100%}
  .mini{animation:miniIn linear both;animation-timeline:scroll(root);animation-range:280px 400px}
+ .card,.vcard,.thanks,.sh{animation:enU ease-out both;animation-timeline:view();animation-range:entry 0% entry 75%}
+ .vids>.vcard:nth-child(odd),.tiles>.card:nth-child(odd){animation-name:enL}
+ .vids>.vcard:nth-child(even),.tiles>.card:nth-child(even){animation-name:enR}
+ @media(min-width:900px){.tiles>.card:nth-child(3n+1){animation-name:enL}.tiles>.card:nth-child(3n+2){animation-name:enU}.tiles>.card:nth-child(3n){animation-name:enR}}
+ .thumb img{animation:timg linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+ .steps li{animation:liIn ease-out both;animation-timeline:view();animation-range:entry 0% entry 100%}
 }
 @keyframes xl{to{translate:-24vw 16px;scale:.95;opacity:.42}}
 @keyframes xr{to{translate:24vw 16px;scale:.95;opacity:.42}}
 @keyframes xc{to{translate:0 14px;scale:.8;opacity:.6}}
 @keyframes xf{to{opacity:.3;scale:.7 1}}
-@keyframes miniIn{from{opacity:0;translate:0 -18px;scale:.96;pointer-events:none}to{opacity:1;translate:0 0;scale:1;pointer-events:auto}}
-@keyframes liIn{from{opacity:0;translate:20px 0}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes upin{from{opacity:0;translate:0 16px;scale:.8;pointer-events:none}to{opacity:1;translate:0 0;scale:1;pointer-events:auto}}
+@keyframes miniIn{from{opacity:0;translate:0 -18px;scale:.96;pointer-events:none}to{opacity:1;translate:0 0;scale:1;pointer-events:auto}}
 @keyframes enU{from{opacity:.22;translate:0 34px;scale:.95}}
 @keyframes enL{from{opacity:.22;translate:-48px 20px;scale:.94;rotate:-2deg}}
 @keyframes enR{from{opacity:.22;translate:48px 20px;scale:.94;rotate:2deg}}
+@keyframes timg{from{filter:blur(12px);scale:1.14}}
+@keyframes liIn{from{opacity:0;translate:20px 0}}
 
 /* fallback for browsers without scroll-driven animations */
 .nosd .sx{transform:translate3d(calc(var(--dir,-1)*var(--sp,0)*24vw),calc(var(--sp,0)*14px),0);opacity:calc(1 - var(--sp,0)*.58)}
-.nosd .sx.c{--dir:0}
 .nosd .sx.r{--dir:1}
+.nosd .sx.c{--dir:0}
 .nosd .rv{opacity:0;translate:var(--rx,0px) 26px;transition:opacity .7s var(--dl,0ms) var(--ease),translate .8s var(--dl,0ms) var(--ease),transform .45s var(--ease)}
 .nosd .rv.in{opacity:1;translate:0 0}
-.nosd .top{transition:opacity .35s,translate .45s var(--ease)}
+.nosd .top,.nosd .mini{transition:opacity .35s,translate .45s var(--ease)}
+.nosd .mini{translate:0 -18px}
 .nosd .top.show{opacity:1;pointer-events:auto}
-.nosd .mini{transition:opacity .35s,translate .45s var(--ease);translate:0 -18px}
 .nosd .mini.show{opacity:1;translate:0 0;pointer-events:auto}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js:not(.ready) .a,.js:not(.ready) h1 span,.js:not(.ready) .tile,.js:not(.ready) .txt,.js:not(.ready) .bg,.nosd .rv{opacity:1}.nosd .rv{translate:0 0}.avatar::before,.mini{display:none}.top{opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js:not(.ready) .a,.js:not(.ready) h1 span,.js:not(.ready) .tile,.js:not(.ready) .txt,.js:not(.ready) .vbg,.nosd .rv{opacity:1}.nosd .rv{translate:0 0}.avatar::before,.mini{display:none}.top{opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"></div>
-<div class="bg" aria-hidden="true"></div>
+<div class="vbg" aria-hidden="true"><video id="v1" muted playsinline preload="none" tabindex="-1"></video><video id="v2" muted playsinline preload="none" tabindex="-1"></video></div>
+<div class="vshade" aria-hidden="true"></div>
 <div class="mini"><div class="mini-in glass"><img src="profile.jpg" alt="" width="32" height="32" decoding="async"><b>TAHSiBUL</b><a href="https://youtube.com/@Tahsibul" target="_blank" rel="noopener">Subscribe</a></div></div>
 
 <div class="wrap">
@@ -194,40 +245,63 @@ footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.
     <div class="sx r" style="--e:54vh"><div class="chips a" style="--t:1.35s"><a class="chip" href="https://youtube.com/@Tahsibul/videos" target="_blank" rel="noopener">Long-form gameplay</a><a class="chip" href="https://youtube.com/@Tahsibul" target="_blank" rel="noopener">Highlights</a><a class="chip" href="https://youtube.com/@Tahsibul/shorts" target="_blank" rel="noopener">Shorts</a></div></div>
   </header>
 
-  <nav class="links" aria-label="Social links">
+  <div class="tick a" style="--t:1.5s" aria-hidden="true"><div class="tick-t">
+    <span>GAMEPLAY<i></i>HIGHLIGHTS<i></i>SHORTS<i></i>LIVE STREAMS<i></i>TAHSiBUL<i></i>GAMEPLAY<i></i>HIGHLIGHTS<i></i>SHORTS<i></i>LIVE STREAMS<i></i>TAHSiBUL<i></i></span>
+    <span>GAMEPLAY<i></i>HIGHLIGHTS<i></i>SHORTS<i></i>LIVE STREAMS<i></i>TAHSiBUL<i></i>GAMEPLAY<i></i>HIGHLIGHTS<i></i>SHORTS<i></i>LIVE STREAMS<i></i>TAHSiBUL<i></i></span>
+  </div></div>
+
+  <div class="stack" style="margin-top:26px">
     <a class="card feat yt" style="--c:#ff2d2d;--n:0" href="https://youtube.com/@Tahsibul" target="_blank" rel="noopener">
       <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180" aria-hidden="true" focusable="false"><path fill="red" d="M250.346 28.075A32.18 32.18 0 0 0 227.69 5.418C207.824 0 127.87 0 127.87 0S47.912.164 28.046 5.582A32.18 32.18 0 0 0 5.39 28.24c-6.009 35.298-8.34 89.084.165 122.97a32.18 32.18 0 0 0 22.656 22.657c19.866 5.418 99.822 5.418 99.822 5.418s79.955 0 99.82-5.418a32.18 32.18 0 0 0 22.657-22.657c6.338-35.348 8.291-89.1-.164-123.134Z"/><path fill="#FFF" d="m102.421 128.06 66.328-38.418-66.328-38.418z"/></svg></span>
       <span class="txt"><b>YouTube</b><small>Every long-form gameplay video and all my Shorts, all in one place.</small></span><i class="go"></i>
     </a>
-    <a class="card ig" style="--c:#e1306c;--n:1" href="https://instagram.com/_tahsibul_" target="_blank" rel="noopener">
-      <span class="tile bare"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 264.583 264.583" aria-hidden="true" focusable="false"><defs><radialGradient xlink:href="#ig-a" id="ig-f" cx="158.429" cy="578.088" r="52.352" fx="158.429" fy="578.088" gradientTransform="matrix(0 -4.03418 4.28018 0 -2332.227 942.236)" gradientUnits="userSpaceOnUse"/><radialGradient xlink:href="#ig-b" id="ig-g" cx="172.615" cy="600.692" r="65" fx="172.615" fy="600.692" gradientTransform="matrix(.67441 -1.16203 1.51283 .87801 -814.366 -47.835)" gradientUnits="userSpaceOnUse"/><radialGradient xlink:href="#ig-c" id="ig-h" cx="144.012" cy="51.337" r="67.081" fx="144.012" fy="51.337" gradientTransform="matrix(-2.3989 .67549 -.23008 -.81732 464.996 -26.404)" gradientUnits="userSpaceOnUse"/><radialGradient xlink:href="#ig-d" id="ig-e" cx="199.788" cy="628.438" r="52.352" fx="199.788" fy="628.438" gradientTransform="matrix(-3.10797 .87652 -.6315 -2.23914 1345.65 1374.198)" gradientUnits="userSpaceOnUse"/><linearGradient id="ig-d"><stop offset="0" stop-color="#ff005f"/><stop offset="1" stop-color="#fc01d8"/></linearGradient><linearGradient id="ig-c"><stop offset="0" stop-color="#780cff"/><stop offset="1" stop-color="#820bff" stop-opacity="0"/></linearGradient><linearGradient id="ig-b"><stop offset="0" stop-color="#fc0"/><stop offset="1" stop-color="#fc0" stop-opacity="0"/></linearGradient><linearGradient id="ig-a"><stop offset="0" stop-color="#fc0"/><stop offset=".124" stop-color="#fc0"/><stop offset=".567" stop-color="#fe4a05"/><stop offset=".694" stop-color="#ff0f3f"/><stop offset="1" stop-color="#fe0657" stop-opacity="0"/></linearGradient></defs><path fill="url(#ig-e)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="url(#ig-f)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="url(#ig-g)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="url(#ig-h)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="#fff" d="M132.345 33.973c-26.716 0-30.07.117-40.563.594-10.472.48-17.62 2.136-23.876 4.567-6.47 2.51-11.958 5.87-17.426 11.335-5.472 5.464-8.834 10.948-11.354 17.412-2.44 6.252-4.1 13.397-4.57 23.858-.47 10.486-.593 13.838-.593 40.535 0 26.697.119 30.037.594 40.522.482 10.465 2.14 17.609 4.57 23.859 2.515 6.465 5.876 11.95 11.346 17.414 5.466 5.468 10.955 8.834 17.42 11.345 6.26 2.431 13.41 4.088 23.881 4.567 10.493.477 13.844.594 40.559.594 26.719 0 30.061-.117 40.555-.594 10.472-.48 17.63-2.136 23.888-4.567 6.468-2.51 11.948-5.877 17.414-11.345 5.472-5.464 8.834-10.949 11.354-17.412 2.419-6.252 4.079-13.398 4.57-23.858.472-10.486.595-13.828.595-40.525s-.123-30.047-.594-40.533c-.492-10.465-2.152-17.608-4.57-23.858-2.521-6.466-5.883-11.95-11.355-17.414-5.472-5.468-10.944-8.827-17.42-11.335-6.271-2.431-13.424-4.088-23.897-4.567-10.493-.477-13.834-.594-40.558-.594zm-8.825 17.715c2.62-.004 5.542 0 8.825 0 26.266 0 29.38.094 39.752.565 9.591.438 14.797 2.04 18.264 3.385 4.591 1.782 7.864 3.912 11.305 7.352 3.443 3.44 5.575 6.717 7.362 11.305 1.346 3.46 2.951 8.663 3.388 18.247.47 10.363.573 13.475.573 39.71 0 26.233-.102 29.346-.573 39.709-.44 9.584-2.042 14.786-3.388 18.247-1.783 4.587-3.919 7.854-7.362 11.292-3.443 3.441-6.712 5.57-11.305 7.352-3.463 1.352-8.673 2.95-18.264 3.388-10.37.47-13.486.573-39.752.573-26.268 0-29.38-.102-39.751-.573-9.592-.443-14.797-2.044-18.267-3.39-4.59-1.781-7.87-3.911-11.313-7.352-3.443-3.44-5.574-6.709-7.362-11.298-1.346-3.461-2.95-8.663-3.387-18.247-.472-10.363-.566-13.476-.566-39.726s.094-29.347.566-39.71c.438-9.584 2.04-14.786 3.387-18.25 1.783-4.588 3.919-7.865 7.362-11.305 3.443-3.441 6.722-5.57 11.313-7.357 3.468-1.351 8.675-2.949 18.267-3.389 9.075-.41 12.592-.532 30.926-.553zm61.337 16.322c-6.518 0-11.805 5.277-11.805 11.792 0 6.512 5.287 11.796 11.805 11.796 6.517 0 11.804-5.284 11.804-11.796 0-6.513-5.287-11.796-11.805-11.796zm-52.512 13.782c-27.9 0-50.519 22.603-50.519 50.482 0 27.879 22.62 50.471 50.52 50.471s50.51-22.592 50.51-50.471c0-27.879-22.613-50.482-50.513-50.482zm0 17.715c18.11 0 32.792 14.67 32.792 32.767 0 18.096-14.683 32.767-32.792 32.767-18.11 0-32.791-14.671-32.791-32.767 0-18.098 14.68-32.767 32.791-32.767z"/></svg></span>
-      <span class="txt"><b>Instagram</b><small>My posts, highlight videos and short Reels.</small></span><i class="go"></i>
+  </div>
+
+  <div class="sh"><h2>Latest on YouTube</h2><a href="https://youtube.com/@Tahsibul/videos" target="_blank" rel="noopener">See all</a></div>
+  <div class="vids">
+    <a class="vcard" style="--c:#ff2d2d" href="https://youtu.be/tbEhB2PRUQc" target="_blank" rel="noopener">
+      <span class="thumb"><img src="https://i.ytimg.com/vi/tbEhB2PRUQc/maxresdefault.jpg" onerror="this.onerror=function(){this.style.visibility='hidden'};this.src='https://i.ytimg.com/vi/tbEhB2PRUQc/hqdefault.jpg'" alt="" width="480" height="270" decoding="async"><span class="play"></span><em class="tag">Latest video</em></span>
+      <span class="vt">Watch the latest video</span>
     </a>
-    <a class="card fb" style="--c:#0866ff;--n:2" href="https://facebook.com/TAHSiBUL.OFFiCiAL" target="_blank" rel="noopener">
-      <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 666.667 666.667" aria-hidden="true" focusable="false"><defs><clipPath id="fb-a" clipPathUnits="userSpaceOnUse"><path d="M0 700h700V0H0Z"/></clipPath></defs><g clip-path="url(#fb-a)" transform="matrix(1.33333 0 0 -1.33333 -133.333 800)"><path d="M0 0c0 138.071-111.929 250-250 250S-500 138.071-500 0c0-117.245 80.715-215.622 189.606-242.638v166.242h-51.552V0h51.552v32.919c0 85.092 38.508 124.532 122.048 124.532 15.838 0 43.167-3.105 54.347-6.211V81.986c-5.901.621-16.149.932-28.882.932-40.993 0-56.832-15.528-56.832-55.9V0h81.659l-14.028-76.396h-67.631v-171.773C-95.927-233.218 0-127.818 0 0" style="fill:#0866ff;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="translate(600 350)"/><path d="m0 0 14.029 76.396H-67.63v27.019c0 40.372 15.838 55.899 56.831 55.899 12.733 0 22.981-.31 28.882-.931v69.253c-11.18 3.106-38.509 6.212-54.347 6.212-83.539 0-122.048-39.441-122.048-124.533V76.396h-51.552V0h51.552v-166.242a250.559 250.559 0 0 1 60.394-7.362c10.254 0 20.358.632 30.288 1.831V0Z" style="fill:#fff;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="translate(447.918 273.604)"/></g></svg></span>
-      <span class="txt"><b>Facebook Page</b><small>Highlights plus longer videos of every kind on my Facebook Page.</small></span><i class="go"></i>
+    <a class="vcard" style="--c:#ff2d2d" href="https://www.youtube.com/live/7ooVRIZkqFQ" target="_blank" rel="noopener">
+      <span class="thumb"><img src="https://i.ytimg.com/vi/7ooVRIZkqFQ/maxresdefault.jpg" onerror="this.onerror=function(){this.style.visibility='hidden'};this.src='https://i.ytimg.com/vi/7ooVRIZkqFQ/hqdefault.jpg'" alt="" width="480" height="270" decoding="async"><span class="play"></span><em class="tag live">Live stream</em></span>
+      <span class="vt">PUBG MOBILE RANKED | ERANGEL ARCTIC CHRONICLES | SOLO + SQUAD</span>
     </a>
-    <a class="card tt" style="--c:#25f4ee;--n:3" href="https://www.tiktok.com/@tahsibul" target="_blank" rel="noopener">
-      <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352.28 398.67" aria-hidden="true" focusable="false"><defs><style>.tk-2{fill:#fe2c55}.tk-3{fill:#25f4ee}</style></defs><g id="tk-Layer_1-2"><path d="M137.17 156.98v-15.56c-5.34-.73-10.76-1.18-16.29-1.18C54.23 140.24 0 194.47 0 261.13c0 40.9 20.43 77.09 51.61 98.97-20.12-21.6-32.46-50.53-32.46-82.31 0-65.7 52.69-119.28 118.03-120.81Z" class="tk-3"/><path d="M140.02 333c29.74 0 54-23.66 55.1-53.13l.11-263.2h48.08c-1-5.41-1.55-10.97-1.55-16.67h-65.67l-.11 263.2c-1.1 29.47-25.36 53.13-55.1 53.13-9.24 0-17.95-2.31-25.61-6.34C105.3 323.9 121.6 333 140.02 333ZM333.13 106V91.37c-18.34 0-35.43-5.45-49.76-14.8 12.76 14.65 30.09 25.22 49.76 29.43Z" class="tk-3"/><path d="M283.38 76.57c-13.98-16.05-22.47-37-22.47-59.91h-17.59c4.63 25.02 19.48 46.49 40.06 59.91ZM120.88 205.92c-30.44 0-55.21 24.77-55.21 55.21 0 21.2 12.03 39.62 29.6 48.86-6.55-9.08-10.45-20.18-10.45-32.2 0-30.44 24.77-55.21 55.21-55.21 5.68 0 11.13.94 16.29 2.55v-67.05c-5.34-.73-10.76-1.18-16.29-1.18-.96 0-1.9.05-2.85.07v51.49c-5.16-1.61-10.61-2.55-16.29-2.55Z" class="tk-2"/><path d="M333.13 106v51.04c-34.05 0-65.61-10.89-91.37-29.38v133.47c0 66.66-54.23 120.88-120.88 120.88-25.76 0-49.64-8.12-69.28-21.91 22.08 23.71 53.54 38.57 88.42 38.57 66.66 0 120.88-54.23 120.88-120.88V144.33c25.76 18.49 57.32 29.38 91.37 29.38v-65.68c-6.57 0-12.97-.71-19.14-2.03Z" class="tk-2"/><path d="M241.76 261.13V127.66c25.76 18.49 57.32 29.38 91.37 29.38V106c-19.67-4.21-37-14.77-49.76-29.43-20.58-13.42-35.43-34.88-40.06-59.91h-48.08l-.11 263.2c-1.1 29.47-25.36 53.13-55.1 53.13-18.42 0-34.72-9.1-44.75-23.01-17.57-9.25-29.6-27.67-29.6-48.86 0-30.44 24.77-55.21 55.21-55.21 5.68 0 11.13.94 16.29 2.55v-51.49C71.83 158.5 19.14 212.08 19.14 277.78c0 31.78 12.34 60.71 32.46 82.31C71.23 373.87 95.12 382 120.88 382c66.65 0 120.88-54.23 120.88-120.88Z" style="fill:#fff"/></g></svg></span>
-      <span class="txt"><b>TikTok</b><small>Short, fast-paced gameplay clips and highlight moments.</small></span><i class="go"></i>
+  </div>
+
+  <div class="sh"><h2>Find me everywhere</h2></div>
+  <nav class="tiles" aria-label="Social links">
+    <a class="card tcard ig" style="--c:#e1306c;--n:1" href="https://instagram.com/_tahsibul_" target="_blank" rel="noopener">
+      <span class="trow"><span class="tile bare"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 264.583 264.583" aria-hidden="true" focusable="false"><defs><radialGradient xlink:href="#ig-a" id="ig-f" cx="158.429" cy="578.088" r="52.352" fx="158.429" fy="578.088" gradientTransform="matrix(0 -4.03418 4.28018 0 -2332.227 942.236)" gradientUnits="userSpaceOnUse"/><radialGradient xlink:href="#ig-b" id="ig-g" cx="172.615" cy="600.692" r="65" fx="172.615" fy="600.692" gradientTransform="matrix(.67441 -1.16203 1.51283 .87801 -814.366 -47.835)" gradientUnits="userSpaceOnUse"/><radialGradient xlink:href="#ig-c" id="ig-h" cx="144.012" cy="51.337" r="67.081" fx="144.012" fy="51.337" gradientTransform="matrix(-2.3989 .67549 -.23008 -.81732 464.996 -26.404)" gradientUnits="userSpaceOnUse"/><radialGradient xlink:href="#ig-d" id="ig-e" cx="199.788" cy="628.438" r="52.352" fx="199.788" fy="628.438" gradientTransform="matrix(-3.10797 .87652 -.6315 -2.23914 1345.65 1374.198)" gradientUnits="userSpaceOnUse"/><linearGradient id="ig-d"><stop offset="0" stop-color="#ff005f"/><stop offset="1" stop-color="#fc01d8"/></linearGradient><linearGradient id="ig-c"><stop offset="0" stop-color="#780cff"/><stop offset="1" stop-color="#820bff" stop-opacity="0"/></linearGradient><linearGradient id="ig-b"><stop offset="0" stop-color="#fc0"/><stop offset="1" stop-color="#fc0" stop-opacity="0"/></linearGradient><linearGradient id="ig-a"><stop offset="0" stop-color="#fc0"/><stop offset=".124" stop-color="#fc0"/><stop offset=".567" stop-color="#fe4a05"/><stop offset=".694" stop-color="#ff0f3f"/><stop offset="1" stop-color="#fe0657" stop-opacity="0"/></linearGradient></defs><path fill="url(#ig-e)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="url(#ig-f)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="url(#ig-g)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="url(#ig-h)" d="M204.15 18.143c-55.23 0-71.383.057-74.523.317-11.334.943-18.387 2.728-26.07 6.554-5.922 2.942-10.592 6.351-15.201 11.13-8.394 8.716-13.481 19.439-15.323 32.184-.895 6.188-1.156 7.45-1.209 39.056-.02 10.536 0 24.4 0 42.999 0 55.2.062 71.341.326 74.476.916 11.032 2.645 17.973 6.308 25.565 7 14.533 20.37 25.443 36.12 29.514 5.453 1.404 11.476 2.178 19.208 2.544 3.277.142 36.669.244 70.081.244 33.413 0 66.826-.04 70.02-.203 8.954-.422 14.153-1.12 19.901-2.606 15.852-4.09 28.977-14.838 36.12-29.575 3.591-7.409 5.412-14.614 6.236-25.07.18-2.28.255-38.626.255-74.924 0-36.304-.082-72.583-.26-74.863-.835-10.625-2.656-17.77-6.364-25.32-3.042-6.182-6.42-10.799-11.324-15.519-8.752-8.361-19.455-13.45-32.21-15.29-6.18-.894-7.41-1.158-39.033-1.213z" transform="translate(-71.816 -18.143)"/><path fill="#fff" d="M132.345 33.973c-26.716 0-30.07.117-40.563.594-10.472.48-17.62 2.136-23.876 4.567-6.47 2.51-11.958 5.87-17.426 11.335-5.472 5.464-8.834 10.948-11.354 17.412-2.44 6.252-4.1 13.397-4.57 23.858-.47 10.486-.593 13.838-.593 40.535 0 26.697.119 30.037.594 40.522.482 10.465 2.14 17.609 4.57 23.859 2.515 6.465 5.876 11.95 11.346 17.414 5.466 5.468 10.955 8.834 17.42 11.345 6.26 2.431 13.41 4.088 23.881 4.567 10.493.477 13.844.594 40.559.594 26.719 0 30.061-.117 40.555-.594 10.472-.48 17.63-2.136 23.888-4.567 6.468-2.51 11.948-5.877 17.414-11.345 5.472-5.464 8.834-10.949 11.354-17.412 2.419-6.252 4.079-13.398 4.57-23.858.472-10.486.595-13.828.595-40.525s-.123-30.047-.594-40.533c-.492-10.465-2.152-17.608-4.57-23.858-2.521-6.466-5.883-11.95-11.355-17.414-5.472-5.468-10.944-8.827-17.42-11.335-6.271-2.431-13.424-4.088-23.897-4.567-10.493-.477-13.834-.594-40.558-.594zm-8.825 17.715c2.62-.004 5.542 0 8.825 0 26.266 0 29.38.094 39.752.565 9.591.438 14.797 2.04 18.264 3.385 4.591 1.782 7.864 3.912 11.305 7.352 3.443 3.44 5.575 6.717 7.362 11.305 1.346 3.46 2.951 8.663 3.388 18.247.47 10.363.573 13.475.573 39.71 0 26.233-.102 29.346-.573 39.709-.44 9.584-2.042 14.786-3.388 18.247-1.783 4.587-3.919 7.854-7.362 11.292-3.443 3.441-6.712 5.57-11.305 7.352-3.463 1.352-8.673 2.95-18.264 3.388-10.37.47-13.486.573-39.752.573-26.268 0-29.38-.102-39.751-.573-9.592-.443-14.797-2.044-18.267-3.39-4.59-1.781-7.87-3.911-11.313-7.352-3.443-3.44-5.574-6.709-7.362-11.298-1.346-3.461-2.95-8.663-3.387-18.247-.472-10.363-.566-13.476-.566-39.726s.094-29.347.566-39.71c.438-9.584 2.04-14.786 3.387-18.25 1.783-4.588 3.919-7.865 7.362-11.305 3.443-3.441 6.722-5.57 11.313-7.357 3.468-1.351 8.675-2.949 18.267-3.389 9.075-.41 12.592-.532 30.926-.553zm61.337 16.322c-6.518 0-11.805 5.277-11.805 11.792 0 6.512 5.287 11.796 11.805 11.796 6.517 0 11.804-5.284 11.804-11.796 0-6.513-5.287-11.796-11.805-11.796zm-52.512 13.782c-27.9 0-50.519 22.603-50.519 50.482 0 27.879 22.62 50.471 50.52 50.471s50.51-22.592 50.51-50.471c0-27.879-22.613-50.482-50.513-50.482zm0 17.715c18.11 0 32.792 14.67 32.792 32.767 0 18.096-14.683 32.767-32.792 32.767-18.11 0-32.791-14.671-32.791-32.767 0-18.098 14.68-32.767 32.791-32.767z"/></svg></span><i class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span>
+      <span class="txt"><b>Instagram</b><small>My posts, highlight videos and short Reels.</small></span>
     </a>
-    <a class="card rd" style="--c:#ff4500;--n:4" href="https://www.reddit.com/u/TAHSiBUL/s/RywLihiWJM" target="_blank" rel="noopener">
-      <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><style type="text/css"> .rd-st0{fill:#FF4500;} .rd-st1{fill:url(#rd-SVGID_1_);} .rd-st2{fill:url(#SVGID_00000143587662857369923940000013768445963243616390_);} .rd-st3{fill:url(#SVGID_00000049923657610354670690000015505824909587812999_);} .rd-st4{fill:#842123;} .rd-st5{fill:url(#SVGID_00000017509965014435289950000010385374274650224513_);} .rd-st6{fill:url(#SVGID_00000150794207758787585400000007442167834910095251_);} .rd-st7{fill:#BBCFDA;} .rd-st8{fill:#FFFFFF;} .rd-st9{fill:url(#SVGID_00000123405508878946926800000007059768908544304044_);} .rd-st10{fill:url(#SVGID_00000097495304247950925070000004198053296767481484_);} .rd-st11{fill:url(#SVGID_00000000225171639171053760000003181848172219113636_);} .rd-st12{fill:#FF6101;} .rd-st13{fill:#FFC49C;} </style><path class="rd-st0" d="M128,0L128,0C57.3,0,0,57.3,0,128l0,0c0,35.4,14.3,67.4,37.5,90.5l-24.4,24.4c-4.8,4.8-1.4,13.1,5.4,13.1H128 l0,0c70.7,0,128-57.3,128-128l0,0C256,57.3,198.7,0,128,0z"/><g><radialGradient id="rd-SVGID_1_" cx="981.0251" cy="1.811" r="127.45" fx="981.0251" fy="-7.319" gradientTransform="matrix(0.47 0 0 -0.41 -260.07 108.3)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><circle class="rd-st1" cx="200.6" cy="123.7" r="29.9"/><radialGradient id="rd-SVGID_00000036246770641878814990000005919777119678409602_" cx="672.2592" cy="1.811" r="127.45" fx="672.2592" fy="-7.319" gradientTransform="matrix(0.47 0 0 -0.41 -260.07 108.3)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><circle style="fill:url(#rd-SVGID_00000036246770641878814990000005919777119678409602_);" cx="55.4" cy="123.7" r="29.9"/><radialGradient id="rd-SVGID_00000018938084004212545110000003812637463316940965_" cx="830.6751" cy="-224.6845" r="384.44" gradientTransform="matrix(0.47 0 0 -0.33 -260.07 25.03)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><ellipse style="fill:url(#rd-SVGID_00000018938084004212545110000003812637463316940965_);" cx="128.1" cy="149.3" rx="85.3" ry="64"/><path class="rd-st4" d="M102.8,143.1c-0.5,10.8-7.7,14.8-16.1,14.8s-14.8-5.6-14.3-16.4s7.7-18,16.1-18S103.3,132.3,102.8,143.1z"/><path class="rd-st4" d="M183.6,141.5c0.5,10.8-5.9,16.4-14.3,16.4s-15.6-3.9-16.1-14.8c-0.5-10.8,5.9-19.6,14.3-19.6 S183.1,130.6,183.6,141.5L183.6,141.5z"/><radialGradient id="rd-SVGID_00000100358442326342623590000001008359023910400391_" cx="-2957.2551" cy="173.4222" r="32.12" gradientTransform="matrix(-0.47 0 0 0.69 -1224.63 31.31)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FF6600"/><stop offset="0.5" style="stop-color:#FF4500"/><stop offset="0.7" style="stop-color:#FC4301"/><stop offset="0.82" style="stop-color:#F43F07"/><stop offset="0.92" style="stop-color:#E53812"/><stop offset="1" style="stop-color:#D4301F"/></radialGradient><path style="fill:url(#rd-SVGID_00000100358442326342623590000001008359023910400391_);" d="M153.3,144.1c0.5,10.1,7.2,13.8,15,13.8 s13.8-5.5,13.4-15.7c-0.5-10.1-7.2-16.8-15-16.8S152.8,133.9,153.3,144.1z"/><radialGradient id="rd-SVGID_00000101795553196247918750000016558665307898727865_" cx="745.2351" cy="173.4222" r="32.12" gradientTransform="matrix(0.47 0 0 0.69 -260.07 31.31)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FF6600"/><stop offset="0.5" style="stop-color:#FF4500"/><stop offset="0.7" style="stop-color:#FC4301"/><stop offset="0.82" style="stop-color:#F43F07"/><stop offset="0.92" style="stop-color:#E53812"/><stop offset="1" style="stop-color:#D4301F"/></radialGradient><path style="fill:url(#rd-SVGID_00000101795553196247918750000016558665307898727865_);" d="M102.8,144.1c-0.5,10.1-7.2,13.8-15,13.8 s-13.8-5.5-13.3-15.7c0.5-10.1,7.2-16.8,15-16.8S103.3,133.9,102.8,144.1z"/><path class="rd-st7" d="M128.1,165.1c-10.6,0-20.7,0.5-30.1,1.4c-1.6,0.2-2.6,1.8-2,3.2c5.2,12.3,17.6,21,32.1,21s26.8-8.6,32.1-21 c0.6-1.5-0.4-3.1-2-3.2C148.8,165.6,138.7,165.1,128.1,165.1z"/><path class="rd-st8" d="M128.1,167.5c-10.6,0-20.7,0.5-30,1.5c-1.6,0.2-2.6,1.8-2,3.3c5.2,12.5,17.6,21.3,32,21.3s26.8-8.8,32-21.3 c0.6-1.5-0.4-3.1-2-3.3C148.7,168,138.6,167.5,128.1,167.5L128.1,167.5z"/><radialGradient id="rd-SVGID_00000129915728043071345700000001618660102739666578_" cx="826.4651" cy="-508.4764" r="113.26" gradientTransform="matrix(0.47 0 0 -0.31 -260.07 37.28)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#172E35"/><stop offset="0.29" style="stop-color:#0E1C21"/><stop offset="0.73" style="stop-color:#030708"/><stop offset="1" style="stop-color:#000000"/></radialGradient><path style="fill:url(#rd-SVGID_00000129915728043071345700000001618660102739666578_);" d="M128.1,166.2c-10.4,0-20.3,0.5-29.5,1.4 c-1.6,0.2-2.6,1.8-2,3.2c5.2,12.3,17.3,21,31.5,21s26.3-8.6,31.5-21c0.6-1.5-0.4-3.1-2-3.2C148.4,166.8,138.5,166.2,128.1,166.2z" /><radialGradient id="rd-SVGID_00000132773094689987568360000004811110407827195799_" cx="926.3451" cy="277.9019" r="99.42" gradientTransform="matrix(0.47 0 0 -0.47 -260.07 164.72)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><circle style="fill:url(#rd-SVGID_00000132773094689987568360000004811110407827195799_);" cx="174.8" cy="55.5" r="21.2"/><radialGradient id="rd-SVGID_00000093173154653334829310000007940785063173693333_" cx="884.9151" cy="177.5619" r="81.49" gradientTransform="matrix(0.47 0 0 -0.47 -260.07 168.5)" gradientUnits="userSpaceOnUse"><stop offset="0.48" style="stop-color:#7A9299"/><stop offset="0.67" style="stop-color:#172E35"/><stop offset="0.75" style="stop-color:#000000"/><stop offset="0.82" style="stop-color:#172E35"/></radialGradient><path style="fill:url(#rd-SVGID_00000093173154653334829310000007940785063173693333_);" d="M127.8,88c-2.5,0-4.6-1.1-4.6-2.7 c0-19,15.4-34.4,34.4-34.4c2.5,0,4.6,2.1,4.6,4.6s-2.1,4.6-4.6,4.6c-13.9,0-25.2,11.3-25.2,25.2C132.4,87,130.3,88,127.8,88z"/><path class="rd-st12" d="M97.3,149.1c0,3.9-4.2,5.7-9.3,5.7s-9.3-1.8-9.3-5.7s4.2-7.1,9.3-7.1S97.3,145.1,97.3,149.1z"/><path class="rd-st12" d="M177.5,149.1c0,3.9-4.2,5.7-9.3,5.7s-9.3-1.8-9.3-5.7s4.2-7.1,9.3-7.1S177.5,145.1,177.5,149.1z"/><ellipse class="rd-st13" cx="94.4" cy="134.8" rx="3.3" ry="3.6"/><ellipse class="rd-st13" cx="173.3" cy="134.8" rx="3.3" ry="3.6"/></g></svg></span>
-      <span class="txt"><b>Reddit</b><small>I share my gaming videos and posts with the community here.</small></span><i class="go"></i>
+    <a class="card tcard fb" style="--c:#0866ff;--n:2" href="https://facebook.com/TAHSiBUL.OFFiCiAL" target="_blank" rel="noopener">
+      <span class="trow"><span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 666.667 666.667" aria-hidden="true" focusable="false"><defs><clipPath id="fb-a" clipPathUnits="userSpaceOnUse"><path d="M0 700h700V0H0Z"/></clipPath></defs><g clip-path="url(#fb-a)" transform="matrix(1.33333 0 0 -1.33333 -133.333 800)"><path d="M0 0c0 138.071-111.929 250-250 250S-500 138.071-500 0c0-117.245 80.715-215.622 189.606-242.638v166.242h-51.552V0h51.552v32.919c0 85.092 38.508 124.532 122.048 124.532 15.838 0 43.167-3.105 54.347-6.211V81.986c-5.901.621-16.149.932-28.882.932-40.993 0-56.832-15.528-56.832-55.9V0h81.659l-14.028-76.396h-67.631v-171.773C-95.927-233.218 0-127.818 0 0" style="fill:#0866ff;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="translate(600 350)"/><path d="m0 0 14.029 76.396H-67.63v27.019c0 40.372 15.838 55.899 56.831 55.899 12.733 0 22.981-.31 28.882-.931v69.253c-11.18 3.106-38.509 6.212-54.347 6.212-83.539 0-122.048-39.441-122.048-124.533V76.396h-51.552V0h51.552v-166.242a250.559 250.559 0 0 1 60.394-7.362c10.254 0 20.358.632 30.288 1.831V0Z" style="fill:#fff;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="translate(447.918 273.604)"/></g></svg></span><i class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span>
+      <span class="txt"><b>Facebook Page</b><small>Highlights plus longer videos of every kind.</small></span>
     </a>
-    <a class="card xx" style="--c:#aeb8ff;--n:5" href="https://x.com/_TAHSiBUL_" target="_blank" rel="noopener">
-      <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 1200 1227" aria-hidden="true" focusable="false"><path fill="#fff" d="M714.163 519.284 1160.89 0h-105.86L667.137 450.887 357.328 0H0l468.492 681.821L0 1226.37h105.866l409.625-476.152 327.181 476.152H1200L714.137 519.284h.026ZM569.165 687.828l-47.468-67.894-377.686-540.24h162.604l304.797 435.991 47.468 67.894 396.2 566.721H892.476L569.165 687.854v-.026Z"/></svg></span>
-      <span class="txt"><b>X (Twitter)</b><small>Quick updates and announcements.</small></span><i class="go"></i>
+    <a class="card tcard tt" style="--c:#25f4ee;--n:3" href="https://www.tiktok.com/@tahsibul" target="_blank" rel="noopener">
+      <span class="trow"><span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352.28 398.67" aria-hidden="true" focusable="false"><defs><style>.tk-2{fill:#fe2c55}.tk-3{fill:#25f4ee}</style></defs><g id="tk-Layer_1-2"><path d="M137.17 156.98v-15.56c-5.34-.73-10.76-1.18-16.29-1.18C54.23 140.24 0 194.47 0 261.13c0 40.9 20.43 77.09 51.61 98.97-20.12-21.6-32.46-50.53-32.46-82.31 0-65.7 52.69-119.28 118.03-120.81Z" class="tk-3"/><path d="M140.02 333c29.74 0 54-23.66 55.1-53.13l.11-263.2h48.08c-1-5.41-1.55-10.97-1.55-16.67h-65.67l-.11 263.2c-1.1 29.47-25.36 53.13-55.1 53.13-9.24 0-17.95-2.31-25.61-6.34C105.3 323.9 121.6 333 140.02 333ZM333.13 106V91.37c-18.34 0-35.43-5.45-49.76-14.8 12.76 14.65 30.09 25.22 49.76 29.43Z" class="tk-3"/><path d="M283.38 76.57c-13.98-16.05-22.47-37-22.47-59.91h-17.59c4.63 25.02 19.48 46.49 40.06 59.91ZM120.88 205.92c-30.44 0-55.21 24.77-55.21 55.21 0 21.2 12.03 39.62 29.6 48.86-6.55-9.08-10.45-20.18-10.45-32.2 0-30.44 24.77-55.21 55.21-55.21 5.68 0 11.13.94 16.29 2.55v-67.05c-5.34-.73-10.76-1.18-16.29-1.18-.96 0-1.9.05-2.85.07v51.49c-5.16-1.61-10.61-2.55-16.29-2.55Z" class="tk-2"/><path d="M333.13 106v51.04c-34.05 0-65.61-10.89-91.37-29.38v133.47c0 66.66-54.23 120.88-120.88 120.88-25.76 0-49.64-8.12-69.28-21.91 22.08 23.71 53.54 38.57 88.42 38.57 66.66 0 120.88-54.23 120.88-120.88V144.33c25.76 18.49 57.32 29.38 91.37 29.38v-65.68c-6.57 0-12.97-.71-19.14-2.03Z" class="tk-2"/><path d="M241.76 261.13V127.66c25.76 18.49 57.32 29.38 91.37 29.38V106c-19.67-4.21-37-14.77-49.76-29.43-20.58-13.42-35.43-34.88-40.06-59.91h-48.08l-.11 263.2c-1.1 29.47-25.36 53.13-55.1 53.13-18.42 0-34.72-9.1-44.75-23.01-17.57-9.25-29.6-27.67-29.6-48.86 0-30.44 24.77-55.21 55.21-55.21 5.68 0 11.13.94 16.29 2.55v-51.49C71.83 158.5 19.14 212.08 19.14 277.78c0 31.78 12.34 60.71 32.46 82.31C71.23 373.87 95.12 382 120.88 382c66.65 0 120.88-54.23 120.88-120.88Z" style="fill:#fff"/></g></svg></span><i class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span>
+      <span class="txt"><b>TikTok</b><small>Fast-paced gameplay clips and highlight moments.</small></span>
     </a>
-    <a class="card pg" style="--c:#2fe08a;--n:6" href="https://my.play/TAHSiBULL" target="_blank" rel="noopener">
-      <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bffc0"/><stop offset="1" stop-color="#0ea85a"/></linearGradient></defs><path fill="url(#pgg)" d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.5 3.2a3.6 3.6 0 0 1-6.2 3.1l-1.2-1.3h-3l-1.2 1.3a3.6 3.6 0 0 1-6.2-3.1l.5-3.2A4.5 4.5 0 0 1 7 6z"/><path fill="#08130d" d="M7.2 9.4h1.3v1.5H10v1.3H8.5v1.5H7.2v-1.5H5.7v-1.3h1.5z"/><circle cx="15.8" cy="10.4" r=".95" fill="#08130d"/><circle cx="18" cy="12.4" r=".95" fill="#08130d"/></svg></span>
-      <span class="txt"><b>Google Play Games</b><small>My Google Play Games profile. Find me as TAHSiBULL.</small></span><i class="go"></i>
+    <a class="card tcard rd" style="--c:#ff4500;--n:4" href="https://www.reddit.com/u/TAHSiBUL/s/RywLihiWJM" target="_blank" rel="noopener">
+      <span class="trow"><span class="tile"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><style type="text/css"> .rd-st0{fill:#FF4500;} .rd-st1{fill:url(#rd-SVGID_1_);} .rd-st2{fill:url(#SVGID_00000143587662857369923940000013768445963243616390_);} .rd-st3{fill:url(#SVGID_00000049923657610354670690000015505824909587812999_);} .rd-st4{fill:#842123;} .rd-st5{fill:url(#SVGID_00000017509965014435289950000010385374274650224513_);} .rd-st6{fill:url(#SVGID_00000150794207758787585400000007442167834910095251_);} .rd-st7{fill:#BBCFDA;} .rd-st8{fill:#FFFFFF;} .rd-st9{fill:url(#SVGID_00000123405508878946926800000007059768908544304044_);} .rd-st10{fill:url(#SVGID_00000097495304247950925070000004198053296767481484_);} .rd-st11{fill:url(#SVGID_00000000225171639171053760000003181848172219113636_);} .rd-st12{fill:#FF6101;} .rd-st13{fill:#FFC49C;} </style><path class="rd-st0" d="M128,0L128,0C57.3,0,0,57.3,0,128l0,0c0,35.4,14.3,67.4,37.5,90.5l-24.4,24.4c-4.8,4.8-1.4,13.1,5.4,13.1H128 l0,0c70.7,0,128-57.3,128-128l0,0C256,57.3,198.7,0,128,0z"/><g><radialGradient id="rd-SVGID_1_" cx="981.0251" cy="1.811" r="127.45" fx="981.0251" fy="-7.319" gradientTransform="matrix(0.47 0 0 -0.41 -260.07 108.3)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><circle class="rd-st1" cx="200.6" cy="123.7" r="29.9"/><radialGradient id="rd-SVGID_00000036246770641878814990000005919777119678409602_" cx="672.2592" cy="1.811" r="127.45" fx="672.2592" fy="-7.319" gradientTransform="matrix(0.47 0 0 -0.41 -260.07 108.3)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><circle style="fill:url(#rd-SVGID_00000036246770641878814990000005919777119678409602_);" cx="55.4" cy="123.7" r="29.9"/><radialGradient id="rd-SVGID_00000018938084004212545110000003812637463316940965_" cx="830.6751" cy="-224.6845" r="384.44" gradientTransform="matrix(0.47 0 0 -0.33 -260.07 25.03)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><ellipse style="fill:url(#rd-SVGID_00000018938084004212545110000003812637463316940965_);" cx="128.1" cy="149.3" rx="85.3" ry="64"/><path class="rd-st4" d="M102.8,143.1c-0.5,10.8-7.7,14.8-16.1,14.8s-14.8-5.6-14.3-16.4s7.7-18,16.1-18S103.3,132.3,102.8,143.1z"/><path class="rd-st4" d="M183.6,141.5c0.5,10.8-5.9,16.4-14.3,16.4s-15.6-3.9-16.1-14.8c-0.5-10.8,5.9-19.6,14.3-19.6 S183.1,130.6,183.6,141.5L183.6,141.5z"/><radialGradient id="rd-SVGID_00000100358442326342623590000001008359023910400391_" cx="-2957.2551" cy="173.4222" r="32.12" gradientTransform="matrix(-0.47 0 0 0.69 -1224.63 31.31)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FF6600"/><stop offset="0.5" style="stop-color:#FF4500"/><stop offset="0.7" style="stop-color:#FC4301"/><stop offset="0.82" style="stop-color:#F43F07"/><stop offset="0.92" style="stop-color:#E53812"/><stop offset="1" style="stop-color:#D4301F"/></radialGradient><path style="fill:url(#rd-SVGID_00000100358442326342623590000001008359023910400391_);" d="M153.3,144.1c0.5,10.1,7.2,13.8,15,13.8 s13.8-5.5,13.4-15.7c-0.5-10.1-7.2-16.8-15-16.8S152.8,133.9,153.3,144.1z"/><radialGradient id="rd-SVGID_00000101795553196247918750000016558665307898727865_" cx="745.2351" cy="173.4222" r="32.12" gradientTransform="matrix(0.47 0 0 0.69 -260.07 31.31)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FF6600"/><stop offset="0.5" style="stop-color:#FF4500"/><stop offset="0.7" style="stop-color:#FC4301"/><stop offset="0.82" style="stop-color:#F43F07"/><stop offset="0.92" style="stop-color:#E53812"/><stop offset="1" style="stop-color:#D4301F"/></radialGradient><path style="fill:url(#rd-SVGID_00000101795553196247918750000016558665307898727865_);" d="M102.8,144.1c-0.5,10.1-7.2,13.8-15,13.8 s-13.8-5.5-13.3-15.7c0.5-10.1,7.2-16.8,15-16.8S103.3,133.9,102.8,144.1z"/><path class="rd-st7" d="M128.1,165.1c-10.6,0-20.7,0.5-30.1,1.4c-1.6,0.2-2.6,1.8-2,3.2c5.2,12.3,17.6,21,32.1,21s26.8-8.6,32.1-21 c0.6-1.5-0.4-3.1-2-3.2C148.8,165.6,138.7,165.1,128.1,165.1z"/><path class="rd-st8" d="M128.1,167.5c-10.6,0-20.7,0.5-30,1.5c-1.6,0.2-2.6,1.8-2,3.3c5.2,12.5,17.6,21.3,32,21.3s26.8-8.8,32-21.3 c0.6-1.5-0.4-3.1-2-3.3C148.7,168,138.6,167.5,128.1,167.5L128.1,167.5z"/><radialGradient id="rd-SVGID_00000129915728043071345700000001618660102739666578_" cx="826.4651" cy="-508.4764" r="113.26" gradientTransform="matrix(0.47 0 0 -0.31 -260.07 37.28)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#172E35"/><stop offset="0.29" style="stop-color:#0E1C21"/><stop offset="0.73" style="stop-color:#030708"/><stop offset="1" style="stop-color:#000000"/></radialGradient><path style="fill:url(#rd-SVGID_00000129915728043071345700000001618660102739666578_);" d="M128.1,166.2c-10.4,0-20.3,0.5-29.5,1.4 c-1.6,0.2-2.6,1.8-2,3.2c5.2,12.3,17.3,21,31.5,21s26.3-8.6,31.5-21c0.6-1.5-0.4-3.1-2-3.2C148.4,166.8,138.5,166.2,128.1,166.2z" /><radialGradient id="rd-SVGID_00000132773094689987568360000004811110407827195799_" cx="926.3451" cy="277.9019" r="99.42" gradientTransform="matrix(0.47 0 0 -0.47 -260.07 164.72)" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:#FEFFFF"/><stop offset="0.4" style="stop-color:#FEFFFF"/><stop offset="0.51" style="stop-color:#F9FCFC"/><stop offset="0.62" style="stop-color:#EDF3F5"/><stop offset="0.7" style="stop-color:#DEE9EC"/><stop offset="0.72" style="stop-color:#D8E4E8"/><stop offset="0.76" style="stop-color:#CCD8DF"/><stop offset="0.8" style="stop-color:#C8D5DD"/><stop offset="0.83" style="stop-color:#CCD6DE"/><stop offset="0.85" style="stop-color:#D8DBE2"/><stop offset="0.88" style="stop-color:#EDE3E9"/><stop offset="0.9" style="stop-color:#FFEBEF"/></radialGradient><circle style="fill:url(#rd-SVGID_00000132773094689987568360000004811110407827195799_);" cx="174.8" cy="55.5" r="21.2"/><radialGradient id="rd-SVGID_00000093173154653334829310000007940785063173693333_" cx="884.9151" cy="177.5619" r="81.49" gradientTransform="matrix(0.47 0 0 -0.47 -260.07 168.5)" gradientUnits="userSpaceOnUse"><stop offset="0.48" style="stop-color:#7A9299"/><stop offset="0.67" style="stop-color:#172E35"/><stop offset="0.75" style="stop-color:#000000"/><stop offset="0.82" style="stop-color:#172E35"/></radialGradient><path style="fill:url(#rd-SVGID_00000093173154653334829310000007940785063173693333_);" d="M127.8,88c-2.5,0-4.6-1.1-4.6-2.7 c0-19,15.4-34.4,34.4-34.4c2.5,0,4.6,2.1,4.6,4.6s-2.1,4.6-4.6,4.6c-13.9,0-25.2,11.3-25.2,25.2C132.4,87,130.3,88,127.8,88z"/><path class="rd-st12" d="M97.3,149.1c0,3.9-4.2,5.7-9.3,5.7s-9.3-1.8-9.3-5.7s4.2-7.1,9.3-7.1S97.3,145.1,97.3,149.1z"/><path class="rd-st12" d="M177.5,149.1c0,3.9-4.2,5.7-9.3,5.7s-9.3-1.8-9.3-5.7s4.2-7.1,9.3-7.1S177.5,145.1,177.5,149.1z"/><ellipse class="rd-st13" cx="94.4" cy="134.8" rx="3.3" ry="3.6"/><ellipse class="rd-st13" cx="173.3" cy="134.8" rx="3.3" ry="3.6"/></g></svg></span><i class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span>
+      <span class="txt"><b>Reddit</b><small>My gaming videos and posts for the community.</small></span>
     </a>
+    <a class="card tcard xx" style="--c:#aeb8ff;--n:5" href="https://x.com/_TAHSiBUL_" target="_blank" rel="noopener">
+      <span class="trow"><span class="tile"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 1200 1227" aria-hidden="true" focusable="false"><path fill="#fff" d="M714.163 519.284 1160.89 0h-105.86L667.137 450.887 357.328 0H0l468.492 681.821L0 1226.37h105.866l409.625-476.152 327.181 476.152H1200L714.137 519.284h.026ZM569.165 687.828l-47.468-67.894-377.686-540.24h162.604l304.797 435.991 47.468 67.894 396.2 566.721H892.476L569.165 687.854v-.026Z"/></svg></span><i class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span>
+      <span class="txt"><b>X (Twitter)</b><small>Quick updates and announcements.</small></span>
+    </a>
+    <a class="card tcard pg" style="--c:#2fe08a;--n:6" href="https://my.play/TAHSiBULL" target="_blank" rel="noopener">
+      <span class="trow"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bffc0"/><stop offset="1" stop-color="#0ea85a"/></linearGradient></defs><path fill="url(#pgg)" d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.5 3.2a3.6 3.6 0 0 1-6.2 3.1l-1.2-1.3h-3l-1.2 1.3a3.6 3.6 0 0 1-6.2-3.1l.5-3.2A4.5 4.5 0 0 1 7 6z"/><path fill="#08130d" d="M7.2 9.4h1.3v1.5H10v1.3H8.5v1.5H7.2v-1.5H5.7v-1.3h1.5z"/><circle cx="15.8" cy="10.4" r=".95" fill="#08130d"/><circle cx="18" cy="12.4" r=".95" fill="#08130d"/></svg></span><i class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i></span>
+      <span class="txt"><b>Google Play Games</b><small>My Play Games profile. Find me as TAHSiBULL.</small></span>
+    </a>
+  </nav>
+  <div class="stack" style="margin-top:12px">
     <a class="card gm" style="--c:#ea4335;--n:7" href="mailto:tahsibulofficial@gmail.com">
       <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 49.4 512 399.42" aria-hidden="true" focusable="false"><g fill="none" fill-rule="evenodd"><g fill-rule="nonzero"><path fill="#4285f4" d="M34.91 448.818h81.454V251L0 163.727V413.91c0 19.287 15.622 34.91 34.91 34.91z"/><path fill="#34a853" d="M395.636 448.818h81.455c19.287 0 34.909-15.622 34.909-34.909V163.727L395.636 251z"/><path fill="#fbbc04" d="M395.636 99.727V251L512 163.727v-46.545c0-43.142-49.25-67.782-83.782-41.891z"/></g><path fill="#ea4335" d="M116.364 251V99.727L256 204.455 395.636 99.727V251L256 355.727z"/><path fill="#c5221f" fill-rule="nonzero" d="M0 117.182v46.545L116.364 251V99.727L83.782 75.291C49.25 49.4 0 74.04 0 117.18z"/></g></svg></span>
       <span class="txt"><b>Business Email</b><small>Collaborations and business inquiries.</small><small class="addr">tahsibulofficial@gmail.com</small></span><i class="go"></i>
     </a>
-  </nav>
+  </div>
 
   <section class="glass thanks">
     <h2>Thank you for visiting</h2>
@@ -251,22 +325,62 @@ footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.
 
 <script>
 (function(){
-  var d=document,h=d.documentElement;
+  var d=document,h=d.documentElement,qs=location.search;
   var sd=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline:view()')&&CSS.supports('animation-timeline:scroll()'));
   if(!sd)h.classList.add('nosd');
+
+  /* real glass blur only where the device can afford it; add ?glass=1 to force it, ?glass=0 to turn it off */
+  var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var mem=navigator.deviceMemory||0;
+  if(/[?&]glass=1/.test(qs)||(!/[?&]glass=0/.test(qs)&&(fine||ios||mem>=8)))h.classList.add('hq');
 
   var t=d.querySelector('h1'),s=t.textContent;
   t.setAttribute('aria-label',s);
   t.innerHTML=s.split('').map(function(c,i){return '<span aria-hidden="true" style="--i:'+i+'">'+c+'</span>'}).join('');
 
-  var done=false;function go(){if(!done){done=true;h.classList.add('ready')}}
+  var done=false;
+  function go(){if(!done){done=true;h.classList.add('ready');setTimeout(video,900)}}
   var im=d.querySelector('.avatar img');
   var ip=new Promise(function(r){if(im.complete)r();else{im.addEventListener('load',r);im.addEventListener('error',r)}});
   var fp=(d.fonts&&d.fonts.load)?d.fonts.load('800 1em Unbounded').catch(function(){}):Promise.resolve();
   Promise.all([ip,fp]).then(function(){requestAnimationFrame(go)});
   setTimeout(go,1800);
 
-  var cards=[].slice.call(d.querySelectorAll('.card'));
+  /* background video: two layers cross-dissolve at the loop point, so there is no visible jump */
+  function video(){
+    var a=d.getElementById('v1'),b=d.getElementById('v2');
+    var c=navigator.connection||{};
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||''))return;
+    var XF=.9,cur=a,nxt=b,z=1,started=false,timer=0;
+    function fail(){clearInterval(timer);a.remove();b.remove()}
+    function setup(v){v.muted=true;v.defaultMuted=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.addEventListener('error',fail);v.src='bg.mp4'}
+    function show(v){
+      v.style.zIndex=++z;v.currentTime=0;
+      var p=v.play();
+      (p&&p.then?p:Promise.resolve()).then(function(){v.classList.add('on')},function(){});
+    }
+    function check(){
+      var du=cur.duration;
+      if(!du||cur.paused||cur.currentTime<du-XF)return;
+      var old=cur;cur=nxt;nxt=old;show(cur);
+      setTimeout(function(){old.classList.remove('on');old.pause()},XF*1000+150);
+    }
+    function begin(){
+      if(started)return;started=true;
+      show(cur);timer=setInterval(check,120);
+      if(!b.getAttribute('src'))setup(b);
+    }
+    a.addEventListener('canplay',begin,{once:true});
+    setup(a);
+    d.addEventListener('visibilitychange',function(){
+      if(!started)return;
+      if(d.hidden){a.pause();b.pause()}else{cur.play().catch(function(){})}
+    });
+  }
+
+  /* pointer glow, tap ripples and icon bounce on every card */
+  var cards=[].slice.call(d.querySelectorAll('.card,.vcard'));
   cards.forEach(function(c){
     var g=d.createElement('i');g.className='gl';c.insertBefore(g,c.firstChild);
     function pos(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px');return r}
@@ -278,7 +392,7 @@ footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.
         p.className=a[0];p.style.cssText='left:'+x+'px;top:'+y+'px;--s:'+k+';animation-delay:'+a[1]+'ms';
         g.appendChild(p);setTimeout(function(){p.remove()},1200);
       });
-      var tl=c.querySelector('.tile');
+      var tl=c.querySelector('.tile,.play');
       if(tl&&tl.animate)tl.animate([{transform:'scale(1)'},{transform:'scale(.84) rotate(-6deg)',offset:.3},{transform:'scale(1.1) rotate(3deg)',offset:.65},{transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)'});
     });
   });
@@ -286,9 +400,9 @@ footer{margin-top:24px;text-align:center;font-size:12px;color:rgba(228,232,248,.
   d.querySelector('.top').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
 
   if(!sd){
-    var late=true,rv=[].slice.call(d.querySelectorAll('.card,.thanks'));
+    var late=true,rv=[].slice.call(d.querySelectorAll('.card,.vcard,.thanks,.sh'));
     setTimeout(function(){late=false},1800);
-    rv.forEach(function(e,i){e.classList.add('rv');e.style.setProperty('--rx',e.classList.contains('feat')||e.classList.contains('thanks')?'0px':(i%2?'-40px':'40px'))});
+    rv.forEach(function(e,i){e.classList.add('rv');e.style.setProperty('--rx',(e.classList.contains('feat')||e.classList.contains('gm')||e.classList.contains('thanks')||e.classList.contains('sh'))?'0px':(i%2?'-40px':'40px'))});
     if('IntersectionObserver' in window){
       var io=new IntersectionObserver(function(es){
         es.filter(function(x){return x.isIntersecting}).forEach(function(x,i){
